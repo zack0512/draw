@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沙沙 AI 生成圖片</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        sand: {
+                            50: '#fdfaf3',
+                            100: '#faf2e1',
+                            200: '#f3e1bc',
+                            300: '#ebca8e',
+                            400: '#e2ae5c',
+                            500: '#d99536',
+                            600: '#c27928',
+                            700: '#a15d22',
+                            800: '#844b22',
+                            900: '#6d3e1f',
+                        },
+                        obsidian: {
+                            800: '#1c1917',
+                            900: '#141210',
+                            950: '#0c0a09',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                        'sand-flow': 'sandFlow 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        },
+                        sandFlow: {
+                            '0%, 100%': { transform: 'scaleY(0.8) translateY(-5%)', opacity: '0.6' },
+                            '50%': { transform: 'scaleY(1.1) translateY(5%)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自定義滾動條與流沙微粒背景特效 */
+        body {
+            background-color: #0c0a09;
+            color: #faf2e1;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141210;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #44382c;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d99536;
+        }
+
+        /* 玻璃擬態卡片 */
+        .glass-panel {
+            background: rgba(28, 25, 23, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 174, 92, 0.16);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-input {
+            background: rgba(12, 10, 9, 0.6);
+            border: 1px solid rgba(226, 174, 92, 0.22);
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            border-color: #e2ae5c;
+            box-shadow: 0 0 0 3px rgba(226, 174, 92, 0.15);
+            outline: none;
+        }
+
+        /* 沙金色漸層按鈕 */
+        .btn-sand-gold {
+            background: linear-gradient(135deg, #e2ae5c 0%, #c27928 50%, #d99536 100%);
+            background-size: 200% auto;
+            color: #0c0a09;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-sand-gold:hover:not(:disabled) {
+            background-position: right center;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(217, 149, 54, 0.45);
+        }
+        .btn-sand-gold:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* 精緻沙漏載入動畫 */
+        .hourglass-loader {
+            position: relative;
+            width: 64px;
+            height: 64px;
+        }
+        .hourglass-svg {
+            animation: hourglassRotate 4s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+        @keyframes hourglassRotate {
+            0%, 40% { transform: rotate(0deg); }
+            50%, 90% { transform: rotate(180deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 背景動態沙塵畫布 */
+        #sand-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-sand-500 selection:text-obsidian-950">
+
+    <!-- 背景金沙微粒畫布 -->
+    <canvas id="sand-particles"></canvas>
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-sand-400/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- 品牌標誌 -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-sand-300 via-sand-500 to-sand-700 p-[1px] shadow-lg shadow-sand-500/20">
+                    <div class="w-full h-full bg-obsidian-950 rounded-[11px] flex items-center justify-center">
+                        <!-- 沙漏向量圖標 -->
+                        <svg class="w-6 h-6 text-sand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 22h14"/>
+                            <path d="M5 2h14"/>
+                            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+                            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+                            <path d="M10 18h4" class="text-sand-300"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-wide bg-gradient-to-r from-sand-100 via-sand-300 to-sand-500 bg-clip-text text-transparent">
+                            沙沙智慧生成圖片
+                        </h1>
+                        <span class="hidden sm:inline-block text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded-full bg-sand-500/15 text-sand-300 border border-sand-400/30">
+                            流沙繪圖工坊
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-400 hidden sm:block">凝聚時光微粒，將靈感雕琢為永恆畫作</p>
+                </div>
+            </div>
+
+            <!-- 右側狀態與快捷操作 -->
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-obsidian-900/80 border border-sand-500/20 text-xs text-sand-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>影像生成引擎就緒</span>
+                </div>
+                <a href="#gallery-section" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-sand-200 hover:text-sand-50 bg-stone-800/60 hover:bg-stone-800 border border-sand-400/20 transition flex items-center gap-2">
+                    <i class="fa-regular fa-images text-sand-400"></i>
+                    <span>作品畫廊</span>
+                    <span id="gallery-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-sand-500/20 text-sand-300 font-semibold">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容工作區 -->
+    <main class="flex-grow relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        
+        <!-- 上半部：左側控制面板 + 右側主畫布預覽 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- 左側：創作控制面板 (5 欄) -->
+            <section class="lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 space-y-6">
+                
+                <!-- 1. 提示詞輸入區塊 -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="prompt-input" class="text-sm font-semibold text-sand-200 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-sand-400"></i>
+                            <span>畫面描述提示詞</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="random-prompt-btn" class="text-xs text-stone-400 hover:text-sand-300 transition flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-stone-800/60" title="隨機填入靈感">
+                                <i class="fa-solid fa-dice"></i>
+                                <span>隨機靈感</span>
+                            </button>
+                            <button type="button" id="clear-prompt-btn" class="text-xs text-stone-400 hover:text-rose-400 transition px-2 py-1 rounded-lg hover:bg-stone-800/60" title="清空內容">
+                                清空
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <textarea 
+                            id="prompt-input" 
+                            rows="4" 
+                            class="w-full glass-input rounded-xl p-3.5 text-sm sm:text-base text-sand-50 placeholder-stone-500 resize-none leading-relaxed"
+                            placeholder="請輸入您想生成的畫面描述...&#10;例如：夕陽下的金色沙漠綠洲，一座懸浮的玻璃水晶城市，流沙如瀑布般傾瀉，電影級光影"
+                        ></textarea>
+                        
+                        <!-- 智慧靈感提示詞擴寫按鈕 -->
+                        <div class="mt-2 flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-stone-400">支援繁體中文細膩描述</span>
+                            <button 
+                                type="button" 
+                                id="enhance-prompt-btn"
+                                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sand-500/15 hover:bg-sand-500/25 text-sand-300 border border-sand-400/30 transition flex items-center gap-1.5"
+                            >
+                                <i class="fa-solid fa-sparkles text-sand-400"></i>
+                                <span id="enhance-btn-text">智慧靈感提示詞擴寫</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 快速藝術風格標籤 (六大藝術風格) -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold text-sand-200 flex items-center gap-2">
+                            <i class="fa-solid fa-palette text-sand-400"></i>
+                            <span>藝術風格濾鏡</span>
+                        </span>
+                        <span id="selected-style-label" class="text-xs text-sand-400 font-medium">未套用預設風格</span>
+                    </div>
+                    
+                    <div id="style-tags-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <!-- 由腳本動態渲染六大藝術風格按鈕 -->
+                    </div>
+                </div>
+
+                <!-- 3. 圖片比例選擇 -->
+                <div class="space-y-2.5">
+                    <span class="text-sm font-semibold text-sand-200 flex items-center gap-2">
+                        <i class="fa-solid fa-crop-simple text-sand-400"></i>
+                        <span>畫布比例</span>
+                    </span>
+                    
+                    <div id="aspect-ratio-container" class="grid grid-cols-4 gap-2.5">
+                        <!-- 1:1 -->
+                        <button type="button" data-ratio="1:1" class="ratio-btn active group flex flex-col items-center justify-center p-2.5 rounded-xl border border-sand-400 bg-sand-500/15 text-sand-200 transition">
+                            <div class="w-5 h-5 border-2 border-current rounded-sm mb-1.5"></div>
+                            <span class="text-xs font-semibold">1:1</span>
+                            <span class="text-[10px] text-stone-400">正方形</span>
+                        </button>
+                        <!-- 16:9 -->
+                        <button type="button" data-ratio="16:9" class="ratio-btn group flex flex-col items-center justify-center p-2.5 rounded-xl border border-stone-700/80 bg-obsidian-900/50 text-stone-400 hover:border-sand-400/50 hover:text-sand-200 transition">
+                            <div class="w-7 h-4 border-2 border-current rounded-sm mb-1.5 mt-0.5"></div>
+                            <span class="text-xs font-semibold">16:9</span>
+                            <span class="text-[10px] text-stone-500">寬螢幕</span>
+                        </button>
+                        <!-- 9:16 -->
+                        <button type="button" data-ratio="9:16" class="ratio-btn group flex flex-col items-center justify-center p-2.5 rounded-xl border border-stone-700/80 bg-obsidian-900/50 text-stone-400 hover:border-sand-400/50 hover:text-sand-200 transition">
+                            <div class="w-3.5 h-6 border-2 border-current rounded-sm mb-1"></div>
+                            <span class="text-xs font-semibold">9:16</span>
+                            <span class="text-[10px] text-stone-500">手機直式</span>
+                        </button>
+                        <!-- 4:3 -->
+                        <button type="button" data-ratio="4:3" class="ratio-btn group flex flex-col items-center justify-center p-2.5 rounded-xl border border-stone-700/80 bg-obsidian-900/50 text-stone-400 hover:border-sand-400/50 hover:text-sand-200 transition">
+                            <div class="w-6 h-4.5 border-2 border-current rounded-sm mb-1.5"></div>
+                            <span class="text-xs font-semibold">4:3</span>
+                            <span class="text-[10px] text-stone-500">經典比例</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. 生成執行按鈕 -->
+                <div class="pt-2">
+                    <button 
+                        type="button" 
+                        id="generate-btn"
+                        class="w-full py-3.5 px-6 rounded-xl btn-sand-gold font-bold text-base tracking-wide shadow-lg flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <i class="fa-solid fa-hourglass-half text-lg"></i>
+                        <span id="generate-btn-text">開始擬沙成畫</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右側：主畫布預覽與結果展示區 (7 欄) -->
+            <section class="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col min-h-[460px] sm:min-h-[560px]">
+                
+                <!-- 畫布頂部資訊列 -->
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-sand-400/15">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sand-400"></span>
+                        <h2 class="text-sm sm:text-base font-semibold text-sand-100">沙畫顯影台</h2>
+                    </div>
+                    <div id="result-meta" class="hidden items-center gap-2 text-xs text-stone-400">
+                        <span id="result-ratio-badge" class="px-2 py-0.5 rounded bg-stone-800 text-sand-300 border border-sand-500/20">1:1</span>
+                        <span id="result-time-badge">剛剛生成</span>
+                    </div>
+                </div>
+
+                <!-- 畫布核心容器 -->
+                <div class="relative flex-grow flex items-center justify-center bg-obsidian-950/80 rounded-xl border border-sand-400/15 overflow-hidden p-3 sm:p-5 min-h-[340px] sm:min-h-[420px]">
+                    
+                    <!-- 狀態 A：初始空狀態 -->
+                    <div id="empty-state" class="text-center max-w-md mx-auto space-y-4 py-8">
+                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-b from-sand-500/20 to-transparent border border-sand-400/25 flex items-center justify-center animate-float">
+                            <svg class="w-10 h-10 text-sand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-sand-200">靜候您的第一道靈感</h3>
+                        <p class="text-xs sm:text-sm text-stone-400 leading-relaxed">
+                            在左側輸入畫面描述，挑選喜愛的藝術風格與比例，點擊「開始擬沙成畫」，讓沙沙智慧為您編織獨特的視覺藝術。
+                        </p>
+                    </div>
+
+                    <!-- 狀態 B：流沙載入動畫 -->
+                    <div id="loading-state" class="hidden flex-col items-center justify-center text-center space-y-5 py-10 z-10">
+                        <div class="hourglass-loader flex items-center justify-center">
+                            <div class="absolute inset-0 bg-sand-500/20 blur-xl rounded-full animate-pulse"></div>
+                            <svg class="w-14 h-14 text-sand-400 hourglass-svg relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 22h14"/>
+                                <path d="M5 2h14"/>
+                                <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+                                <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+                                <path d="M12 12v6" class="text-sand-300 animate-sand-flow"/>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <p id="loading-status-text" class="text-base font-semibold text-sand-200 tracking-wide">正在匯聚金沙微粒，繪製您的專屬畫作...</p>
+                            <p class="text-xs text-stone-400">正在進行光影渲染與細節雕琢，請稍候片刻</p>
+                        </div>
+                        <!-- 進度流光條 -->
+                        <div class="w-48 h-1.5 bg-stone-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-sand-600 via-sand-300 to-sand-600 w-full animate-shimmer" style="background-size: 200% 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- 狀態 C：生成圖片展示 -->
+                    <div id="result-state" class="hidden w-full h-full flex flex-col items-center justify-center">
+                        <div class="relative group max-w-full max-h-[460px] flex items-center justify-center rounded-lg overflow-hidden shadow-2xl">
+                            <img 
+                                id="generated-image" 
+                                src="" 
+                                alt="沙沙生成作品" 
+                                class="max-w-full max-h-[450px] w-auto h-auto object-contain rounded-lg cursor-zoom-in transition duration-300 group-hover:scale-[1.01]"
+                                onclick="openLightbox()"
+                            >
+                            <!-- 懸浮放大提示 -->
+                            <button 
+                                type="button"
+                                onclick="openLightbox()"
+                                class="absolute top-3 right-3 w-9 h-9 rounded-lg bg-obsidian-950/75 hover:bg-obsidian-950 text-sand-200 border border-sand-400/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition backdrop-blur-md"
+                                title="全螢幕檢視大圖"
+                            >
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 圖片下方操作工具列 (當有圖片時顯示) -->
+                <div id="result-actions" class="hidden mt-4 pt-4 border-t border-sand-400/15 space-y-3">
+                    <!-- 顯示本次使用的完整提示詞 -->
+                    <div class="bg-obsidian-950/60 rounded-xl p-3 border border-stone-800 flex items-start justify-between gap-3">
+                        <p id="used-prompt-display" class="text-xs text-stone-300 line-clamp-2 leading-relaxed flex-grow"></p>
+                        <button 
+                            type="button" 
+                            id="copy-prompt-btn"
+                            class="shrink-0 px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-sand-300 text-xs font-medium transition flex items-center gap-1.5"
+                            title="複製完整提示詞"
+                        >
+                            <i class="fa-regular fa-copy"></i>
+                            <span>複製完整提示詞</span>
+                        </button>
+                    </div>
+
+                    <!-- 下載與複製動作按鈕 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2">
+                            <button 
+                                type="button" 
+                                onclick="openLightbox()"
+                                class="px-3.5 py-2.5 rounded-xl bg-stone-800/80 hover:bg-stone-800 text-sand-200 border border-sand-400/20 text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
+                            >
+                                <i class="fa-solid fa-magnifying-glass-plus text-sand-400"></i>
+                                <span>大圖預覽</span>
+                            </button>
+
+                            <button 
+                                type="button" 
+                                onclick="copyCurrentImageToClipboard()"
+                                class="px-3.5 py-2.5 rounded-xl bg-stone-800/80 hover:bg-stone-800 text-sand-200 border border-sand-400/30 text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
+                            >
+                                <i class="fa-regular fa-clipboard text-sand-400"></i>
+                                <span>複製圖片</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button 
+                                type="button" 
+                                onclick="downloadCurrentImage('jpg')"
+                                class="px-3.5 py-2.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-sand-100 border border-sand-400/30 text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
+                            >
+                                <i class="fa-solid fa-download text-sand-400"></i>
+                                <span>下載標準圖檔</span>
+                            </button>
+                            <button 
+                                type="button" 
+                                onclick="downloadCurrentImage('png')"
+                                class="px-4 py-2.5 rounded-xl btn-sand-gold text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5"
+                            >
+                                <i class="fa-solid fa-file-arrow-down"></i>
+                                <span>下載無損高畫質</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- 下半部：本次生成歷史畫廊 -->
+        <section id="gallery-section" class="mt-12 sm:mt-16 pt-8 border-t border-sand-400/15">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-sand-100 flex items-center gap-2.5">
+                        <i class="fa-solid fa-layer-group text-sand-400"></i>
+                        <span>流沙時光畫廊</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-stone-400 mt-1">保留本次工作階段所創作的所有智慧藝術作品，點擊任意卡片可重新檢視或下載</p>
+                </div>
+                <button 
+                    type="button" 
+                    id="clear-gallery-btn"
+                    class="hidden self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs text-stone-400 hover:text-rose-400 bg-obsidian-900/80 border border-stone-800 hover:border-rose-500/30 transition flex items-center gap-1.5"
+                >
+                    <i class="fa-regular fa-trash-can"></i>
+                    <span>清空畫廊紀錄</span>
+                </button>
+            </div>
+
+            <!-- 畫廊空狀態提示 -->
+            <div id="gallery-empty" class="glass-panel rounded-2xl p-10 text-center">
+                <p class="text-sm text-stone-400">尚無生成紀錄，您所創作的每一幅畫作都將自動珍藏於此。</p>
+            </div>
+
+            <!-- 畫廊網格容器 -->
+            <div id="gallery-grid" class="hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <!-- 由腳本動態插入作品卡片 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="relative z-10 border-t border-sand-400/10 bg-obsidian-950/80 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            <div class="flex items-center gap-2">
+                <span class="text-sand-400 font-semibold">沙沙智慧生成圖片</span>
+                <span>•</span>
+                <span>流沙藝術創作平台</span>
+            </div>
+            <p>由智慧影像生成模型驅動 • 專為繁體中文創作者打造</p>
+        </div>
+    </footer>
+
+    <!-- 全螢幕大圖預覽燈箱 -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-obsidian-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-8">
+        <!-- 頂部關閉與工具列 -->
+        <div class="w-full max-w-6xl flex items-center justify-between pb-4 text-sand-100">
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md bg-sand-500/20 text-sand-300 text-xs font-semibold border border-sand-400/30" id="lightbox-ratio">1:1</span>
+                <span class="text-xs sm:text-sm text-stone-300 truncate max-w-[180px] sm:max-w-lg" id="lightbox-title">作品預覽</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="copyCurrentImageToClipboard()" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-sand-200 border border-sand-400/30 text-xs font-medium flex items-center gap-1.5">
+                    <i class="fa-regular fa-clipboard text-sand-400"></i>
+                    <span>複製圖片</span>
+                </button>
+                <button type="button" onclick="downloadCurrentImage('jpg')" class="hidden sm:flex px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-sand-200 border border-sand-400/30 text-xs font-medium items-center gap-1.5">
+                    <i class="fa-solid fa-download text-sand-400"></i>
+                    <span>下載標準圖檔</span>
+                </button>
+                <button type="button" onclick="downloadCurrentImage('png')" class="px-3.5 py-2 rounded-xl btn-sand-gold text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>下載無損高畫質</span>
+                </button>
+                <button type="button" onclick="closeLightbox()" class="w-9 h-9 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 圖片主體 -->
+        <div class="flex-grow flex items-center justify-center w-full max-w-6xl overflow-hidden my-2">
+            <img id="lightbox-img" src="" alt="大圖預覽" class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-2xl border border-sand-400/20">
+        </div>
+
+        <!-- 底部提示詞展示 -->
+        <div class="w-full max-w-4xl glass-panel rounded-xl p-3.5 mt-2 flex items-center justify-between gap-4">
+            <p id="lightbox-prompt" class="text-xs sm:text-sm text-sand-100/90 line-clamp-2"></p>
+            <button type="button" onclick="copyTextToClipboard(document.getElementById('lightbox-prompt').textContent)" class="shrink-0 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-sand-300 text-xs font-medium transition flex items-center gap-1.5">
+                <i class="fa-regular fa-copy"></i>
+                <span>複製完整提示詞</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 全域訊息通知框 -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- 核心互動邏輯 -->
+    <script>
+        // ==========================================
+        // 1. 狀態管理與設定資料
+        // ==========================================
+        const apiKey = ""; // 執行環境將自動注入金鑰
+        
+        const appState = {
+            selectedStyles: [], // 支援多選或單選切換藝術風格
+            selectedRatio: '1:1',
+            isGenerating: false,
+            isEnhancing: false,
+            currentArtwork: null, // { id, imageUrl, prompt, fullPrompt, styleName, ratio, timestamp }
+            gallery: []
+        };
+
+        // 六大藝術風格清單（全繁體中文顯示，內部對應高品質繪圖語意描述）
+        const STYLE_PRESETS = [
+            { 
+                id: 'cyberpunk', 
+                name: '賽博龐克霓虹', 
+                icon: 'fa-microchip', 
+                promptDesc: 'cyberpunk neon city aesthetic, glowing holograms, futuristic rain reflections, high contrast, ultra detailed' 
+            },
+            { 
+                id: 'ghibli', 
+                name: '吉卜力手繪水彩', 
+                icon: 'fa-cloud-sun', 
+                promptDesc: 'Studio Ghibli inspired hand-painted watercolor anime style, lush clouds, warm nostalgic sunlight, whimsical atmosphere' 
+            },
+            { 
+                id: 'cinematic', 
+                name: '電影級超寫實攝影', 
+                icon: 'fa-film', 
+                promptDesc: 'cinematic photorealistic 8k resolution, shot on 35mm lens, dramatic volumetric lighting, shallow depth of field, hyper-detailed' 
+            },
+            { 
+                id: 'blindbox', 
+                name: '立體盲盒公仔', 
+                icon: 'fa-cube', 
+                promptDesc: 'cute 3D blind box vinyl toy style, soft studio rim lighting, smooth matte texture, adorable proportions, clean render' 
+            },
+            { 
+                id: 'ukiyoe', 
+                name: '日式傳統浮世繪', 
+                icon: 'fa-water', 
+                promptDesc: 'traditional Japanese Ukiyo-e woodblock print style, intricate wave lines, textured washi paper, mineral pigments' 
+            },
+            { 
+                id: 'minimalist', 
+                name: '極簡扁平藝術插畫', 
+                icon: 'fa-shapes', 
+                promptDesc: 'modern minimalist vector flat illustration, clean geometric shapes, warm sand gold and muted earth color palette, editorial art' 
+            }
+        ];
+
+        // 隨機靈感提示詞庫（純繁體中文）
+        const RANDOM_PROMPTS = [
+            '夕陽餘暉下的金色沙漠綠洲，一座懸浮於半空中的琉璃水晶宮殿，流沙如金色瀑布般緩緩傾瀉，壯麗的史詩級光影',
+            '深夜的台北老街巷弄，細雨過後的石板路倒映著溫暖的紅燈籠與霓虹招牌，一隻橘貓坐在屋簷上看著遠方',
+            '雲海之上的空中茶屋，木造建築周圍環繞著盛開的櫻花樹，陽光穿透雲層灑下金色光束，寧靜夢幻的氛圍',
+            '透明玻璃沙漏內部微縮了一座四季更迭的魔法森林，上半部是飄雪的冬夜，下半部是繁花盛開的春日，微距攝影',
+            '穿著精緻星辰長袍的東方少女站在古老天文台上，手捧發光的金色星圖，背後是璀璨的銀河與流星雨',
+            '可愛的沙漠小狐狸戴著復古飛行員護目鏡，坐在木製機械飛船的駕駛座上，翱翔於金黃色的晚霞雲海之中'
+        ];
+
+        // ==========================================
+        // 2. 頁面元素參照
+        // ==========================================
+        const promptInput = document.getElementById('prompt-input');
+        const randomPromptBtn = document.getElementById('random-prompt-btn');
+        const clearPromptBtn = document.getElementById('clear-prompt-btn');
+        const enhancePromptBtn = document.getElementById('enhance-prompt-btn');
+        const enhanceBtnText = document.getElementById('enhance-btn-text');
+        const styleTagsContainer = document.getElementById('style-tags-container');
+        const selectedStyleLabel = document.getElementById('selected-style-label');
+        const ratioBtns = document.querySelectorAll('.ratio-btn');
+        const generateBtn = document.getElementById('generate-btn');
+        const generateBtnText = document.getElementById('generate-btn-text');
+
+        const emptyState = document.getElementById('empty-state');
+        const loadingState = document.getElementById('loading-state');
+        const resultState = document.getElementById('result-state');
+        const generatedImage = document.getElementById('generated-image');
+        const resultActions = document.getElementById('result-actions');
+        const usedPromptDisplay = document.getElementById('used-prompt-display');
+        const copyPromptBtn = document.getElementById('copy-prompt-btn');
+        const resultMeta = document.getElementById('result-meta');
+        const resultRatioBadge = document.getElementById('result-ratio-badge');
+        const resultTimeBadge = document.getElementById('result-time-badge');
+
+        const galleryBadge = document.getElementById('gallery-badge');
+        const galleryEmpty = document.getElementById('gallery-empty');
+        const galleryGrid = document.getElementById('gallery-grid');
+        const clearGalleryBtn = document.getElementById('clear-gallery-btn');
+
+        // ==========================================
+        // 3. 初始化與事件綁定
+        // ==========================================
+        function initApp() {
+            renderStyleButtons();
+            initSandParticles();
+
+            // 隨機靈感按鈕
+            randomPromptBtn.addEventListener('click', () => {
+                const randomIndex = Math.floor(Math.random() * RANDOM_PROMPTS.length);
+                promptInput.value = RANDOM_PROMPTS[randomIndex];
+                promptInput.focus();
+                showToast('已為您填入一組隨機創作靈感', 'info');
+            });
+
+            // 清空提示詞按鈕
+            clearPromptBtn.addEventListener('click', () => {
+                promptInput.value = '';
+                promptInput.focus();
+            });
+
+            // 智慧靈感提示詞擴寫按鈕
+            enhancePromptBtn.addEventListener('click', handleEnhancePrompt);
+
+            // 畫布比例切換
+            ratioBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    ratioBtns.forEach(b => {
+                        b.classList.remove('active', 'border-sand-400', 'bg-sand-500/15', 'text-sand-200');
+                        b.classList.add('border-stone-700/80', 'bg-obsidian-900/50', 'text-stone-400');
+                    });
+                    btn.classList.remove('border-stone-700/80', 'bg-obsidian-900/50', 'text-stone-400');
+                    btn.classList.add('active', 'border-sand-400', 'bg-sand-500/15', 'text-sand-200');
+                    appState.selectedRatio = btn.dataset.ratio;
+                });
+            });
+
+            // 開始擬沙成畫按鈕
+            generateBtn.addEventListener('click', handleGenerateImage);
+
+            // 支援組合鍵快速生成
+            promptInput.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handleGenerateImage();
+                }
+            });
+
+            // 複製完整提示詞
+            copyPromptBtn.addEventListener('click', () => {
+                if (appState.currentArtwork) {
+                    copyTextToClipboard(appState.currentArtwork.prompt);
+                }
+            });
+
+            // 清空畫廊紀錄
+            clearGalleryBtn.addEventListener('click', () => {
+                appState.gallery = [];
+                renderGallery();
+                showToast('已清空本次流沙時光畫廊紀錄', 'info');
+            });
+
+            // 鍵盤退出鍵關閉燈箱
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                }
+            });
+        }
+
+        // ==========================================
+        // 4. 渲染與互動切換六大藝術風格按鈕
+        // ==========================================
+        function renderStyleButtons() {
+            styleTagsContainer.innerHTML = '';
+            STYLE_PRESETS.forEach(style => {
+                const isSelected = appState.selectedStyles.some(s => s.id === style.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isSelected
+                    ? 'style-tag-btn flex items-center gap-2 px-3 py-2.5 rounded-xl border border-sand-400 bg-sand-500/20 text-sand-100 text-xs font-semibold shadow-sm shadow-sand-500/20 transition text-left'
+                    : 'style-tag-btn flex items-center gap-2 px-3 py-2.5 rounded-xl border border-stone-700/80 bg-obsidian-900/50 text-stone-300 hover:border-sand-400/50 hover:text-sand-100 text-xs font-medium transition text-left';
+                
+                btn.innerHTML = `
+                    <i class="fa-solid ${style.icon} ${isSelected ? 'text-sand-300' : 'text-sand-400/80'} w-3.5 text-center shrink-0"></i>
+                    <span class="truncate">${style.name}</span>
+                `;
+                
+                btn.addEventListener('click', () => {
+                    const existingIndex = appState.selectedStyles.findIndex(s => s.id === style.id);
+                    if (existingIndex > -1) {
+                        // 取消選取
+                        appState.selectedStyles.splice(existingIndex, 1);
+                    } else {
+                        // 加入選取（支援複選融合風格）
+                        appState.selectedStyles.push(style);
+                    }
+
+                    // 更新右上角已選狀態標籤
+                    if (appState.selectedStyles.length === 0) {
+                        selectedStyleLabel.textContent = '未套用預設風格';
+                    } else {
+                        selectedStyleLabel.textContent = `已選：${appState.selectedStyles.map(s => s.name).join(' + ')}`;
+                    }
+
+                    renderStyleButtons();
+                });
+
+                styleTagsContainer.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // 5. 智慧靈感提示詞擴寫功能
+        // ==========================================
+        async function handleEnhancePrompt() {
+            const rawText = promptInput.value.trim();
+            if (!rawText) {
+                showToast('請先輸入簡短的畫面想法，再進行靈感擴寫', 'warning');
+                promptInput.focus();
+                return;
+            }
+
+            if (appState.isEnhancing || appState.isGenerating) return;
+
+            appState.isEnhancing = true;
+            enhancePromptBtn.disabled = true;
+            enhanceBtnText.textContent = '正在編織靈感細節...';
+
+            try {
+                const styleHint = appState.selectedStyles.length > 0 
+                    ? `並融入「${appState.selectedStyles.map(s => s.name).join('、')}」的藝術風格質感，` 
+                    : '';
+
+                const systemInstruction = '你是一位頂尖的視覺藝術與繪圖提示詞專家。請將使用者輸入的簡短想法，擴寫成一段畫面細節豐富、光影層次分明、構圖極具美感的繁體中文繪圖提示詞。請直接輸出擴寫後的繁體中文提示詞段落，不要包含任何問候語、解釋或英文單字，字數控制在 60 到 130 個中文字之間。';
+                
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        parts: [{
+                            text: `請將以下畫面想法擴寫為精美的繪圖描述，${styleHint}使其具備大師級構圖與光影細節：\n「${rawText}」`
+                        }]
+                    }],
+                    systemInstruction: {
+                        parts: [{ text: systemInstruction }]
+                    }
+                };
+
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                const enhancedText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+                if (enhancedText) {
+                    promptInput.value = enhancedText.replace(/^["「]|["」]$/g, '');
+                    showToast('✨ 靈感提示詞已擴寫完成！', 'success');
+                } else {
+                    throw new Error('無法取得擴寫結果');
+                }
+            } catch (error) {
+                console.error('提示詞擴寫錯誤:', error);
+                showToast('提示詞擴寫暫時無法連線，請稍後再試或直接開始生成', 'error');
+            } finally {
+                appState.isEnhancing = false;
+                enhancePromptBtn.disabled = false;
+                enhanceBtnText.textContent = '智慧靈感提示詞擴寫';
+            }
+        }
+
+        // ==========================================
+        // 6. 核心圖片生成功能
+        // ==========================================
+        async function handleGenerateImage() {
+            const userPrompt = promptInput.value.trim();
+            if (!userPrompt) {
+                showToast('請先輸入畫面描述提示詞，再點擊「開始擬沙成畫」', 'warning');
+                promptInput.focus();
+                return;
+            }
+
+            if (appState.isGenerating) return;
+
+            // 組合最終提示詞（包含所選藝術風格與畫布比例）
+            const selectedStyleNames = appState.selectedStyles.map(s => s.name).join('、');
+            const selectedStylePrompts = appState.selectedStyles.map(s => s.promptDesc).join(', ');
+            
+            const displayPromptWithStyle = appState.selectedStyles.length > 0
+                ? `${userPrompt}（風格：${selectedStyleNames}）`
+                : userPrompt;
+
+            const apiPrompt = appState.selectedStyles.length > 0
+                ? `${userPrompt}, ${selectedStylePrompts}, masterpiece, high quality, aspect ratio ${appState.selectedRatio}`
+                : `${userPrompt}, masterpiece, high quality, detailed lighting, aspect ratio ${appState.selectedRatio}`;
+
+            // 進入流沙載入狀態
+            setLoadingState(true);
+
+            try {
+                // 使用支援圖像生成的標準端點
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        parts: [{ text: apiPrompt }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ['TEXT', 'IMAGE']
+                    }
+                };
+
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                // 檢查是否有安全過濾或錯誤訊息
+                if (data.error) {
+                    throw new Error(data.error.message || '影像生成服務回應異常');
+                }
+
+                // 解析回傳的圖像資料
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+                const imagePart = parts.find(p => p.inlineData && p.inlineData.data);
+
+                if (!imagePart) {
+                    const textReason = parts.find(p => p.text)?.text;
+                    throw new Error(textReason ? '描述內容可能觸發安全限制，請調整用詞後重試' : '模型未回傳影像資料，請稍後再試');
+                }
+
+                const mimeType = imagePart.inlineData.mimeType || 'image/png';
+                const imageUrl = `data:${mimeType};base64,${imagePart.inlineData.data}`;
+
+                // 建立作品物件
+                const now = new Date();
+                const timeString = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                
+                const artwork = {
+                    id: '沙沙畫作-' + Date.now(),
+                    imageUrl: imageUrl,
+                    prompt: displayPromptWithStyle,
+                    fullPrompt: apiPrompt,
+                    styleName: selectedStyleNames || '自由創作',
+                    ratio: appState.selectedRatio,
+                    timestamp: timeString
+                };
+
+                // 更新目前作品與歷史畫廊
+                appState.currentArtwork = artwork;
+                appState.gallery.unshift(artwork);
+                
+                displayArtwork(artwork);
+                renderGallery();
+                showToast('🎨 擬沙成畫完成！作品已加入畫廊', 'success');
+
+            } catch (error) {
+                console.error('影像生成錯誤:', error);
+                showToast(`生成失敗：${error.message || '請檢查網路連線或稍後重試'}`, 'error');
+                if (appState.currentArtwork) {
+                    displayArtwork(appState.currentArtwork);
+                } else {
+                    resetToEmptyState();
+                }
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        // 指數退避重試機制
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    // 若為用戶端錯誤 (400/403) 直接解析回傳訊息
+                    if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+                        return response;
+                    }
+                    throw new Error(`伺服器狀態碼 ${response.status}`);
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // 控制載入動畫狀態
+        function setLoadingState(isLoading) {
+            appState.isGenerating = isLoading;
+            generateBtn.disabled = isLoading;
+
+            if (isLoading) {
+                generateBtnText.textContent = '正在擬沙成畫...';
+                emptyState.classList.add('hidden');
+                resultState.classList.add('hidden');
+                resultActions.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                loadingState.classList.add('flex');
+            } else {
+                generateBtnText.textContent = '開始擬沙成畫';
+                loadingState.classList.add('hidden');
+                loadingState.classList.remove('flex');
+            }
+        }
+
+        function resetToEmptyState() {
+            loadingState.classList.add('hidden');
+            resultState.classList.add('hidden');
+            resultActions.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+        }
+
+        // 展示生成或選取的作品
+        function displayArtwork(artwork) {
+            appState.currentArtwork = artwork;
+            
+            emptyState.classList.add('hidden');
+            loadingState.classList.add('hidden');
+            
+            generatedImage.src = artwork.imageUrl;
+            resultState.classList.remove('hidden');
+            
+            resultMeta.classList.remove('hidden');
+            resultMeta.classList.add('flex');
+            resultRatioBadge.textContent = `${artwork.ratio} • ${artwork.styleName}`;
+            resultTimeBadge.textContent = artwork.timestamp;
+
+            usedPromptDisplay.textContent = artwork.prompt;
+            resultActions.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 7. 渲染流沙時光畫廊
+        // ==========================================
+        function renderGallery() {
+            galleryBadge.textContent = appState.gallery.length;
+
+            if (appState.gallery.length === 0) {
+                galleryEmpty.classList.remove('hidden');
+                galleryGrid.classList.add('hidden');
+                galleryGrid.classList.remove('grid');
+                clearGalleryBtn.classList.add('hidden');
+                return;
+            }
+
+            galleryEmpty.classList.add('hidden');
+            galleryGrid.classList.remove('hidden');
+            galleryGrid.classList.add('grid');
+            clearGalleryBtn.classList.remove('hidden');
+
+            galleryGrid.innerHTML = '';
+            appState.gallery.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel rounded-xl overflow-hidden group cursor-pointer flex flex-col border border-sand-400/15 hover:border-sand-400/50 transition duration-300';
+                
+                card.innerHTML = `
+                    <div class="relative aspect-square bg-obsidian-950 overflow-hidden">
+                        <img src="${item.imageUrl}" alt="${escapeHtml(item.prompt)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3">
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-sand-500/85 text-obsidian-950 font-semibold">${item.ratio}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" class="copy-card-btn w-8 h-8 rounded-lg bg-obsidian-900/90 hover:bg-sand-500 text-sand-200 hover:text-obsidian-950 flex items-center justify-center transition" title="複製圖片">
+                                    <i class="fa-regular fa-clipboard text-xs"></i>
+                                </button>
+                                <button type="button" class="download-card-btn w-8 h-8 rounded-lg bg-obsidian-900/90 hover:bg-sand-500 text-sand-200 hover:text-obsidian-950 flex items-center justify-center transition" title="下載無損高畫質">
+                                    <i class="fa-solid fa-download text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3.5 flex-grow flex flex-col justify-between space-y-2">
+                        <p class="text-xs text-sand-100/90 line-clamp-2 leading-relaxed">${escapeHtml(item.prompt)}</p>
+                        <div class="flex items-center justify-between text-[11px] text-stone-400 pt-1 border-t border-stone-800/80">
+                            <span class="text-sand-400/90 truncate max-w-[140px]">${item.styleName}</span>
+                            <span>${item.timestamp}</span>
+                        </div>
+                    </div>
+                `;
+
+                // 點擊卡片動作處理
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.download-card-btn')) {
+                        e.stopPropagation();
+                        downloadArtworkImage(item, 'png');
+                        return;
+                    }
+                    if (e.target.closest('.copy-card-btn')) {
+                        e.stopPropagation();
+                        copyImageToClipboard(item.imageUrl);
+                        return;
+                    }
+                    displayArtwork(item);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    showToast('已將此作品載入至上方顯影台', 'info');
+                });
+
+                galleryGrid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 8. 圖片下載、一鍵複製圖片、大圖燈箱與剪貼簿工具
+        // ==========================================
+        function downloadCurrentImage(format = 'png') {
+            if (!appState.currentArtwork) return;
+            downloadArtworkImage(appState.currentArtwork, format);
+        }
+
+        function downloadArtworkImage(artwork, format = 'png') {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                
+                // 若轉存標準圖檔，先鋪上深色底避免透明背景變黑
+                if (format === 'jpg') {
+                    ctx.fillStyle = '#0c0a09';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+                ctx.drawImage(img, 0, 0);
+
+                const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+                const formatLabel = format === 'jpg' ? '標準圖檔' : '無損高畫質圖檔';
+                const dataUrl = canvas.toDataURL(mime, 0.95);
+                
+                const link = document.createElement('a');
+                link.download = `${artwork.id}.${format}`;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showToast(`已開始下載${formatLabel}！`, 'success');
+            };
+            img.src = artwork.imageUrl;
+        }
+
+        // 一鍵複製目前圖片到剪貼簿
+        function copyCurrentImageToClipboard() {
+            if (!appState.currentArtwork) return;
+            copyImageToClipboard(appState.currentArtwork.imageUrl);
+        }
+
+        async function copyImageToClipboard(imageUrl) {
+            try {
+                // 將圖片繪製到畫布並轉為無損位圖物件寫入剪貼簿
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                    img.src = imageUrl;
+                });
+
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) throw new Error('圖片轉換失敗');
+
+                if (navigator.clipboard && window.ClipboardItem) {
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]);
+                    showToast('已複製圖片到剪貼簿，可直接貼上使用！', 'success');
+                } else {
+                    throw new Error('瀏覽器安全限制不支援直接寫入圖片');
+                }
+            } catch (err) {
+                console.warn('複製圖片受限:', err);
+                showToast('目前環境受限無法直接寫入圖片，請使用右側按鈕下載圖檔', 'warning');
+            }
+        }
+
+        function openLightbox() {
+            if (!appState.currentArtwork) return;
+            const modal = document.getElementById('lightbox-modal');
+            document.getElementById('lightbox-img').src = appState.currentArtwork.imageUrl;
+            document.getElementById('lightbox-ratio').textContent = `${appState.currentArtwork.ratio} • ${appState.currentArtwork.styleName}`;
+            document.getElementById('lightbox-title').textContent = appState.currentArtwork.prompt;
+            document.getElementById('lightbox-prompt').textContent = appState.currentArtwork.prompt;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 相容安全沙盒環境的文字複製函式
+        function copyTextToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製完整提示詞到剪貼簿', 'success');
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字複製', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // 9. 全域訊息通知系統
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'border-emerald-500/40 bg-obsidian-900/95 text-emerald-200',
+                error: 'border-rose-500/40 bg-obsidian-900/95 text-rose-200',
+                warning: 'border-amber-500/40 bg-obsidian-900/95 text-amber-200',
+                info: 'border-sand-400/40 bg-obsidian-900/95 text-sand-100'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-sparkles text-sand-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+                <span>${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // 10. 背景金沙粒子動態特效
+        // ==========================================
+        function initSandParticles() {
+            const canvas = document.getElementById('sand-particles');
+            const ctx = canvas.getContext('2d');
+            let width, height, particles;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            function createParticles() {
+                const count = Math.min(Math.floor(width / 25), 55);
+                particles = Array.from({ length: count }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 1.8 + 0.5,
+                    vx: (Math.random() - 0.3) * 0.35,
+                    vy: Math.random() * 0.4 + 0.15,
+                    alpha: Math.random() * 0.45 + 0.1
+                }));
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.y > height) {
+                        p.y = -5;
+                        p.x = Math.random() * width;
+                    }
+                    if (p.x > width) p.x = 0;
+                    if (p.x < 0) p.x = width;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(226, 174, 92, ${p.alpha})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                createParticles();
+            });
+
+            resize();
+            createParticles();
+            animate();
+        }
+
+        // 啟動應用程式
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
