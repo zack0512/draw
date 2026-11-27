@@ -488,11 +488,11 @@
     <footer class="relative z-10 border-t border-sand-400/10 bg-obsidian-950/80 mt-12 py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
             <div class="flex items-center gap-2">
-                <span class="text-sand-400 font-semibold">沙沙智慧生成圖片</span>
+                <span class="text-sand-400 font-semibold">沙沙AI智慧生成圖片</span>
                 <span>•</span>
                 <span>流沙藝術創作平台</span>
             </div>
-            <p>由智慧影像生成模型驅動 • 專為繁體中文創作者打造</p>
+            <p>由沙沙AI生成模型驅動 • 專為您打造</p>
         </div>
     </footer>
 
@@ -696,7 +696,7 @@
             clearGalleryBtn.addEventListener('click', () => {
                 appState.gallery = [];
                 renderGallery();
-                showToast('已清空本次流沙時光畫廊紀錄', 'info');
+                showToast('已清空本次沙沙時光畫廊紀錄', 'info');
             });
 
             // 鍵盤退出鍵關閉燈箱
@@ -816,7 +816,7 @@
         async function handleGenerateImage() {
             const userPrompt = promptInput.value.trim();
             if (!userPrompt) {
-                showToast('請先輸入畫面描述提示詞，再點擊「開始擬沙成畫」', 'warning');
+                showToast('請先輸入畫面描述提示詞，再點擊「開始讓沙沙AI生成作品」', 'warning');
                 promptInput.focus();
                 return;
             }
@@ -869,7 +869,7 @@
 
                 if (!imagePart) {
                     const textReason = parts.find(p => p.text)?.text;
-                    throw new Error(textReason ? '描述內容可能觸發安全限制，請調整用詞後重試' : '模型未回傳影像資料，請稍後再試');
+                    throw new Error(textReason ? '描述內容可能觸發安全限制，請調整用詞後重試' : '沙沙AI未回傳影像資料，請稍後再試');
                 }
 
                 const mimeType = imagePart.inlineData.mimeType || 'image/png';
@@ -895,7 +895,7 @@
                 
                 displayArtwork(artwork);
                 renderGallery();
-                showToast('🎨 擬沙成畫完成！作品已加入畫廊', 'success');
+                showToast('🎨 沙沙AI作畫完成！作品已加入畫廊', 'success');
 
             } catch (error) {
                 console.error('影像生成錯誤:', error);
