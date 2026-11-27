@@ -178,7 +178,7 @@
                             沙沙智慧生成圖片
                         </h1>
                         <span class="hidden sm:inline-block text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded-full bg-sand-500/15 text-sand-300 border border-sand-400/30">
-                            流沙繪圖工坊
+                            沙沙AI繪圖社
                         </span>
                     </div>
                     <p class="text-xs text-stone-400 hidden sm:block">凝聚時光微粒，將靈感雕琢為永恆畫作</p>
@@ -308,7 +308,7 @@
                         class="w-full py-3.5 px-6 rounded-xl btn-sand-gold font-bold text-base tracking-wide shadow-lg flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <i class="fa-solid fa-hourglass-half text-lg"></i>
-                        <span id="generate-btn-text">開始擬沙成畫</span>
+                        <span id="generate-btn-text">開始讓沙沙AI生成畫</span>
                     </button>
                 </div>
             </section>
@@ -320,7 +320,7 @@
                 <div class="flex items-center justify-between pb-4 mb-4 border-b border-sand-400/15">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-sand-400"></span>
-                        <h2 class="text-sm sm:text-base font-semibold text-sand-100">沙畫顯影台</h2>
+                        <h2 class="text-sm sm:text-base font-semibold text-sand-100">沙沙畫作顯影台</h2>
                     </div>
                     <div id="result-meta" class="hidden items-center gap-2 text-xs text-stone-400">
                         <span id="result-ratio-badge" class="px-2 py-0.5 rounded bg-stone-800 text-sand-300 border border-sand-500/20">1:1</span>
@@ -340,7 +340,7 @@
                         </div>
                         <h3 class="text-lg font-semibold text-sand-200">靜候您的第一道靈感</h3>
                         <p class="text-xs sm:text-sm text-stone-400 leading-relaxed">
-                            在左側輸入畫面描述，挑選喜愛的藝術風格與比例，點擊「開始擬沙成畫」，讓沙沙智慧為您編織獨特的視覺藝術。
+                            在左側輸入畫面描述，挑選喜愛的藝術風格與比例，點擊「開始讓沙沙AI生成畫」，讓沙沙智慧為您編織獨特的視覺藝術。
                         </p>
                     </div>
 
@@ -357,7 +357,7 @@
                             </svg>
                         </div>
                         <div class="space-y-1.5">
-                            <p id="loading-status-text" class="text-base font-semibold text-sand-200 tracking-wide">正在匯聚金沙微粒，繪製您的專屬畫作...</p>
+                            <p id="loading-status-text" class="text-base font-semibold text-sand-200 tracking-wide">正在讓沙沙AI生成畫，繪製您的專屬畫作...</p>
                             <p class="text-xs text-stone-400">正在進行光影渲染與細節雕琢，請稍候片刻</p>
                         </div>
                         <!-- 進度流光條 -->
@@ -936,14 +936,14 @@
             generateBtn.disabled = isLoading;
 
             if (isLoading) {
-                generateBtnText.textContent = '正在擬沙成畫...';
+                generateBtnText.textContent = '開始讓沙沙AI生成畫...';
                 emptyState.classList.add('hidden');
                 resultState.classList.add('hidden');
                 resultActions.classList.add('hidden');
                 loadingState.classList.remove('hidden');
                 loadingState.classList.add('flex');
             } else {
-                generateBtnText.textContent = '開始擬沙成畫';
+                generateBtnText.textContent = '開始讓沙沙AI生成畫';
                 loadingState.classList.add('hidden');
                 loadingState.classList.remove('flex');
             }
