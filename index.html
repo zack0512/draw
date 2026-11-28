@@ -187,16 +187,20 @@
 
             <!-- 右側狀態與快捷操作 -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- 金鑰設定按鈕 -->
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-obsidian-900/80 border border-emerald-500/30 text-xs text-emerald-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>免費繪圖引擎就緒</span>
+                </div>
+
+                <!-- 選填擴寫金鑰設定按鈕 -->
                 <button 
                     type="button" 
                     id="open-key-modal-btn"
-                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-obsidian-900/90 hover:bg-stone-800 border border-amber-500/40 text-amber-300 transition flex items-center gap-1.5"
-                    title="設定連線金鑰"
+                    class="px-3 py-2 rounded-xl text-xs font-medium bg-obsidian-900/90 hover:bg-stone-800 border border-sand-400/25 text-sand-300 transition flex items-center gap-1.5"
+                    title="選填：設定提示詞擴寫金鑰"
                 >
-                    <span id="key-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <i class="fa-solid fa-key text-xs"></i>
-                    <span id="key-status-text">未設定金鑰</span>
+                    <i class="fa-solid fa-wand-sparkles text-sand-400 text-xs"></i>
+                    <span id="key-status-text" class="hidden sm:inline">擴寫金鑰（選填）</span>
                 </button>
 
                 <a href="#gallery-section" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-sand-200 hover:text-sand-50 bg-stone-800/60 hover:bg-stone-800 border border-sand-400/20 transition flex items-center gap-1.5 sm:gap-2">
@@ -245,7 +249,7 @@
                         
                         <!-- 智慧靈感提示詞擴寫按鈕 -->
                         <div class="mt-2 flex items-center justify-between gap-2">
-                            <span class="text-[11px] text-stone-400">支援繁體中文細膩描述</span>
+                            <span class="text-[11px] text-stone-400">免金鑰免費無限生成 • 支援中文描述</span>
                             <button 
                                 type="button" 
                                 id="enhance-prompt-btn"
@@ -348,7 +352,7 @@
                         </div>
                         <h3 class="text-lg font-semibold text-sand-200">靜候您的第一道靈感</h3>
                         <p class="text-xs sm:text-sm text-stone-400 leading-relaxed">
-                            在左側輸入畫面描述，挑選喜愛的藝術風格與比例，點擊「開始讓沙沙AI生成畫」，讓沙沙智慧為您編織獨特的視覺藝術。
+                            在左側輸入畫面描述，挑選喜愛的藝術風格與比例，點擊「開始讓沙沙AI生成畫」，免設定金鑰即可免費編織獨特的視覺藝術。
                         </p>
                     </div>
 
@@ -500,21 +504,21 @@
                 <span>•</span>
                 <span>流沙藝術創作平台</span>
             </div>
-            <p>由沙沙AI生成模型驅動 • 專為您打造</p>
+            <p>由免費繪圖引擎驅動 • 專為您打造</p>
         </div>
     </footer>
 
-    <!-- 金鑰設定彈窗 -->
+    <!-- 選填擴寫金鑰設定彈窗 -->
     <div id="key-modal" class="fixed inset-0 z-50 hidden bg-obsidian-950/85 backdrop-blur-md flex items-center justify-center p-4">
         <div class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-5 border border-sand-400/30 shadow-2xl">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-sand-500/20 border border-sand-400/30 flex items-center justify-center text-sand-400">
-                        <i class="fa-solid fa-key"></i>
+                        <i class="fa-solid fa-wand-sparkles"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-sand-100">設定智慧引擎金鑰</h3>
-                        <p class="text-xs text-stone-400">金鑰僅儲存於您目前的裝置瀏覽器中</p>
+                        <h3 class="text-base font-bold text-sand-100">提示詞擴寫金鑰（選填）</h3>
+                        <p class="text-xs text-stone-400">生成圖片已完全免費免金鑰，此設定僅用於靈感擴寫</p>
                     </div>
                 </div>
                 <button type="button" id="close-key-modal-btn" class="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center transition">
@@ -524,14 +528,14 @@
 
             <div class="space-y-3">
                 <label for="api-key-input" class="block text-xs font-medium text-sand-200">
-                    請貼上您的專屬金鑰（通常為 <code class="px-1.5 py-0.5 rounded bg-obsidian-950 text-sand-300">AIza</code> 開頭的 39 碼字串）
+                    填入您的免費文字模型金鑰（<code class="px-1.5 py-0.5 rounded bg-obsidian-950 text-sand-300">AIza</code> 開頭），留空則使用內建自動潤飾
                 </label>
                 <div class="relative">
                     <input 
                         type="password" 
                         id="api-key-input" 
                         class="w-full glass-input rounded-xl pl-3.5 pr-10 py-3 text-sm text-sand-50 placeholder-stone-500"
-                        placeholder="請在此貼上 AIzaSy... 開頭的金鑰"
+                        placeholder="選填：貼上 AIzaSy... 開頭的金鑰"
                         autocomplete="off"
                     >
                     <button 
@@ -543,11 +547,6 @@
                         <i class="fa-regular fa-eye"></i>
                     </button>
                 </div>
-                <div class="rounded-xl bg-obsidian-950/70 border border-stone-800 p-3 text-xs text-stone-400 space-y-1.5 leading-relaxed">
-                    <p class="text-sand-300 font-medium"><i class="fa-solid fa-circle-info mr-1"></i> 取得金鑰步驟：</p>
-                    <p>1. 前往官方開發者平台建立並複製 <span class="text-sand-200">AIza</span> 開頭的專屬金鑰。</p>
-                    <p>2. 貼上後點擊「儲存金鑰」，重新整理網頁也會自動保留，無需重複輸入。</p>
-                </div>
             </div>
 
             <div class="flex items-center justify-between gap-2.5 pt-1">
@@ -556,7 +555,7 @@
                     id="clear-key-btn"
                     class="px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 border border-rose-500/20 transition"
                 >
-                    清除已存金鑰
+                    清除金鑰
                 </button>
                 <button 
                     type="button" 
@@ -564,7 +563,7 @@
                     class="px-5 py-2.5 rounded-xl btn-sand-gold text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5"
                 >
                     <i class="fa-solid fa-check"></i>
-                    <span>儲存金鑰</span>
+                    <span>儲存設定</span>
                 </button>
             </div>
         </div>
@@ -627,12 +626,20 @@
         }
         
         const appState = {
-            selectedStyles: [], // 支援多選或單選切換藝術風格
+            selectedStyles: [],
             selectedRatio: '1:1',
             isGenerating: false,
             isEnhancing: false,
-            currentArtwork: null, // { id, imageUrl, prompt, fullPrompt, styleName, ratio, timestamp }
+            currentArtwork: null,
             gallery: []
+        };
+
+        // 畫布比例對應尺寸
+        const RATIO_DIMENSIONS = {
+            '1:1': { width: 1024, height: 1024 },
+            '16:9': { width: 1280, height: 720 },
+            '9:16': { width: 720, height: 1280 },
+            '4:3': { width: 1152, height: 864 }
         };
 
         // 六大藝術風格清單（全繁體中文顯示，內部對應高品質繪圖語意描述）
@@ -715,7 +722,7 @@
         const galleryGrid = document.getElementById('gallery-grid');
         const clearGalleryBtn = document.getElementById('clear-gallery-btn');
 
-        // 金鑰設定彈窗元素
+        // 選填金鑰設定彈窗元素
         const keyModal = document.getElementById('key-modal');
         const openKeyModalBtn = document.getElementById('open-key-modal-btn');
         const closeKeyModalBtn = document.getElementById('close-key-modal-btn');
@@ -723,7 +730,6 @@
         const toggleKeyVisibilityBtn = document.getElementById('toggle-key-visibility-btn');
         const saveKeyBtn = document.getElementById('save-key-btn');
         const clearKeyBtn = document.getElementById('clear-key-btn');
-        const keyStatusDot = document.getElementById('key-status-dot');
         const keyStatusText = document.getElementById('key-status-text');
 
         // ==========================================
@@ -734,7 +740,7 @@
             initSandParticles();
             updateKeyStatusUI();
 
-            // 金鑰視窗操作事件
+            // 選填金鑰視窗操作事件
             openKeyModalBtn.addEventListener('click', openKeyModal);
             closeKeyModalBtn.addEventListener('click', closeKeyModal);
             keyModal.addEventListener('click', (e) => {
@@ -751,25 +757,22 @@
 
             saveKeyBtn.addEventListener('click', () => {
                 const val = apiKeyInput.value.trim();
-                if (!val) {
-                    showToast('請輸入金鑰內容後再儲存', 'warning');
-                    apiKeyInput.focus();
-                    return;
+                if (val) {
+                    localStorage.setItem(STORAGE_KEY_NAME, val);
+                    showToast('已儲存擴寫金鑰設定！', 'success');
+                } else {
+                    localStorage.removeItem(STORAGE_KEY_NAME);
+                    showToast('已切換為內建免費潤飾模式', 'info');
                 }
-                if (!val.startsWith('AIza')) {
-                    showToast('提醒：標準金鑰通常以 AIza 開頭，請確認您複製的是正確的金鑰', 'warning');
-                }
-                localStorage.setItem(STORAGE_KEY_NAME, val);
                 updateKeyStatusUI();
                 closeKeyModal();
-                showToast('金鑰已安全儲存於本機瀏覽器！', 'success');
             });
 
             clearKeyBtn.addEventListener('click', () => {
                 localStorage.removeItem(STORAGE_KEY_NAME);
                 apiKeyInput.value = '';
                 updateKeyStatusUI();
-                showToast('已清除本機儲存的金鑰', 'info');
+                showToast('已清除擴寫金鑰設定', 'info');
             });
 
             // 隨機靈感按鈕
@@ -851,13 +854,9 @@
         function updateKeyStatusUI() {
             const currentKey = getSavedApiKey();
             if (currentKey) {
-                openKeyModalBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-obsidian-900/90 hover:bg-stone-800 border border-emerald-500/35 text-emerald-300 transition flex items-center gap-1.5';
-                keyStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                keyStatusText.textContent = '已設定金鑰';
+                keyStatusText.textContent = '已設擴寫金鑰';
             } else {
-                openKeyModalBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-obsidian-900/90 hover:bg-stone-800 border border-amber-500/40 text-amber-300 transition flex items-center gap-1.5';
-                keyStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-                keyStatusText.textContent = '未設定金鑰';
+                keyStatusText.textContent = '擴寫金鑰（選填）';
             }
         }
 
@@ -901,16 +900,9 @@
         }
 
         // ==========================================
-        // 5. 智慧靈感提示詞擴寫功能
+        // 5. 智慧靈感提示詞擴寫功能（有金鑰用免費文字模型，無金鑰用內建潤飾）
         // ==========================================
         async function handleEnhancePrompt() {
-            const currentKey = getSavedApiKey();
-            if (!currentKey) {
-                showToast('請先在右上角設定您的連線金鑰', 'warning');
-                openKeyModal();
-                return;
-            }
-
             const rawText = promptInput.value.trim();
             if (!rawText) {
                 showToast('請先輸入簡短的畫面想法，再進行靈感擴寫', 'warning');
@@ -924,47 +916,61 @@
             enhancePromptBtn.disabled = true;
             enhanceBtnText.textContent = '正在編織靈感細節...';
 
+            const currentKey = getSavedApiKey();
+
             try {
-                const styleHint = appState.selectedStyles.length > 0 
-                    ? `並融入「${appState.selectedStyles.map(s => s.name).join('、')}」的藝術風格質感，` 
-                    : '';
+                if (currentKey) {
+                    const styleHint = appState.selectedStyles.length > 0 
+                        ? `並融入「${appState.selectedStyles.map(s => s.name).join('、')}」的藝術風格質感，` 
+                        : '';
 
-                const systemInstruction = '你是一位頂尖的視覺藝術與繪圖提示詞專家。請將使用者輸入的簡短想法，擴寫成一段畫面細節豐富、光影層次分明、構圖極具美感的繁體中文繪圖提示詞。請直接輸出擴寫後的繁體中文提示詞段落，不要包含任何問候語、解釋或英文單字，字數控制在 60 到 130 個中文字之間。';
-                
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(currentKey)}`;
-                const payload = {
-                    contents: [{
-                        parts: [{
-                            text: `請將以下畫面想法擴寫為精美的繪圖描述，${styleHint}使其具備大師級構圖與光影細節：\n「${rawText}」`
-                        }]
-                    }],
-                    systemInstruction: {
-                        parts: [{ text: systemInstruction }]
+                    const systemInstruction = '你是一位頂尖的視覺藝術與繪圖提示詞專家。請將使用者輸入的簡短想法，擴寫成一段畫面細節豐富、光影層次分明、構圖極具美感的繁體中文繪圖提示詞。請直接輸出擴寫後的繁體中文提示詞段落，不要包含任何問候語、解釋或英文單字，字數控制在 60 到 130 個中文字之間。';
+                    
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(currentKey)}`;
+                    const payload = {
+                        contents: [{
+                            parts: [{
+                                text: `請將以下畫面想法擴寫為精美的繪圖描述，${styleHint}使其具備大師級構圖與光影細節：\n「${rawText}」`
+                            }]
+                        }],
+                        systemInstruction: {
+                            parts: [{ text: systemInstruction }]
+                        }
+                    };
+
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await response.json();
+                    const enhancedText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+                    if (enhancedText) {
+                        promptInput.value = enhancedText.replace(/^["「]|["」]$/g, '');
+                        showToast('✨ 靈感提示詞已擴寫完成！', 'success');
+                        return;
                     }
-                };
-
-                const response = await fetchWithRetry(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const data = await response.json();
-                if (data.error) {
-                    throw new Error(data.error.message || '金鑰無效或連線受限');
                 }
-
-                const enhancedText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-
-                if (enhancedText) {
-                    promptInput.value = enhancedText.replace(/^["「]|["」]$/g, '');
-                    showToast('✨ 靈感提示詞已擴寫完成！', 'success');
-                } else {
-                    throw new Error('無法取得擴寫結果');
-                }
+                
+                // 若未設定金鑰或連線受限，自動使用內建中文光影細節潤飾
+                await new Promise(res => setTimeout(res, 450));
+                const stylePart = appState.selectedStyles.length > 0
+                    ? `，融入${appState.selectedStyles.map(s => s.name).join('與')}的獨特質感`
+                    : '';
+                const detailBoosters = [
+                    '，畫面充滿細膩的光影層次與空氣感，溫暖的金色逆光勾勒出物體輪廓，電影級廣角構圖，極致細節與高畫質呈現',
+                    '，柔和的晨曦微光穿透薄霧灑落，色彩和諧且富有戲劇張力，景深層次分明，大師級視覺藝術傑作',
+                    '，細緻入微的材質紋理與光澤反射，夢幻而富有故事感的氛圍營造，黃金比例構圖，超高解析度藝術畫作'
+                ];
+                const randomBooster = detailBoosters[Math.floor(Math.random() * detailBoosters.length)];
+                promptInput.value = `${rawText.replace(/[。，,]+$/, '')}${stylePart}${randomBooster}`;
+                showToast('✨ 已為您自動潤飾光影與構圖細節！', 'success');
             } catch (error) {
-                console.error('提示詞擴寫錯誤:', error);
-                showToast(`擴寫失敗：${error.message || '請確認金鑰是否正確'}`, 'error');
+                console.warn('提示詞擴寫切換為內建潤飾:', error);
+                promptInput.value = `${rawText.replace(/[。，,]+$/, '')}，細膩的光影層次與豐富細節，黃金比例構圖，大師級高畫質藝術作品`;
+                showToast('✨ 已為您自動潤飾光影與構圖細節！', 'success');
             } finally {
                 appState.isEnhancing = false;
                 enhancePromptBtn.disabled = false;
@@ -973,16 +979,9 @@
         }
 
         // ==========================================
-        // 6. 核心圖片生成功能
+        // 6. 核心圖片生成功能（完全免費、免金鑰、無額度限制繪圖接口）
         // ==========================================
         async function handleGenerateImage() {
-            const currentKey = getSavedApiKey();
-            if (!currentKey) {
-                showToast('請先點擊右上角「未設定金鑰」輸入您的連線金鑰', 'warning');
-                openKeyModal();
-                return;
-            }
-
             const userPrompt = promptInput.value.trim();
             if (!userPrompt) {
                 showToast('請先輸入畫面描述提示詞，再點擊「開始讓沙沙AI生成畫」', 'warning');
@@ -1001,48 +1000,31 @@
                 : userPrompt;
 
             const apiPrompt = appState.selectedStyles.length > 0
-                ? `${userPrompt}, ${selectedStylePrompts}, masterpiece, high quality, aspect ratio ${appState.selectedRatio}`
-                : `${userPrompt}, masterpiece, high quality, detailed lighting, aspect ratio ${appState.selectedRatio}`;
+                ? `${userPrompt}, ${selectedStylePrompts}, masterpiece, high quality, ultra detailed`
+                : `${userPrompt}, masterpiece, high quality, detailed lighting, ultra detailed`;
+
+            const dimensions = RATIO_DIMENSIONS[appState.selectedRatio] || { width: 1024, height: 1024 };
+            const randomSeed = Math.floor(Math.random() * 100000000);
 
             // 進入流沙載入狀態
             setLoadingState(true);
 
             try {
-                // 使用支援圖像生成的標準公開端點
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(currentKey)}`;
-                const payload = {
-                    contents: [{
-                        parts: [{ text: apiPrompt }]
-                    }],
-                    generationConfig: {
-                        responseModalities: ['TEXT', 'IMAGE']
-                    }
-                };
+                // 使用完全免費、免 API 金鑰且無額度上限的 Pollinations 繪圖接口
+                const imageApiUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(apiPrompt)}?width=${dimensions.width}&height=${dimensions.height}&seed=${randomSeed}&nologo=true&enhance=true`;
 
-                const response = await fetchWithRetry(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const data = await response.json();
-
-                // 檢查是否有權限、金鑰或安全過濾錯誤訊息
-                if (data.error) {
-                    throw new Error(data.error.message || '影像生成服務回應異常');
+                // 透過 fetch 取得圖片並轉為本機 DataURL，確保後續「複製圖片」與「無損下載」100% 順暢無跨域問題
+                const response = await fetchWithRetry(imageApiUrl, {}, 3);
+                if (!response.ok) {
+                    throw new Error(`繪圖服務暫時忙碌（狀態碼 ${response.status}），請稍後再試`);
                 }
 
-                // 解析回傳的圖像資料
-                const parts = data?.candidates?.[0]?.content?.parts || [];
-                const imagePart = parts.find(p => p.inlineData && p.inlineData.data);
-
-                if (!imagePart) {
-                    const textReason = parts.find(p => p.text)?.text;
-                    throw new Error(textReason ? '描述內容可能觸發安全限制，請調整用詞後重試' : '沙沙AI未回傳影像資料，請稍後再試');
+                const blob = await response.blob();
+                if (!blob || !blob.type.startsWith('image/')) {
+                    throw new Error('回傳的影像格式異常，請稍後重試');
                 }
 
-                const mimeType = imagePart.inlineData.mimeType || 'image/png';
-                const imageUrl = `data:${mimeType};base64,${imagePart.inlineData.data}`;
+                const imageUrl = await blobToDataUrl(blob);
 
                 // 建立作品物件
                 const now = new Date();
@@ -1068,7 +1050,7 @@
 
             } catch (error) {
                 console.error('影像生成錯誤:', error);
-                showToast(`生成失敗：${error.message || '請檢查金鑰與網路連線'}`, 'error');
+                showToast(`生成失敗：${error.message || '請檢查網路連線後重試'}`, 'error');
                 if (appState.currentArtwork) {
                     displayArtwork(appState.currentArtwork);
                 } else {
@@ -1079,17 +1061,22 @@
             }
         }
 
+        function blobToDataUrl(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
         // 指數退避重試機制
         async function fetchWithRetry(url, options, maxRetries = 3) {
-            let delay = 1000;
+            let delay = 1500;
             for (let i = 0; i < maxRetries; i++) {
                 try {
                     const response = await fetch(url, options);
                     if (response.ok) return response;
-                    // 若為用戶端錯誤 (400/403) 直接解析回傳訊息
-                    if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-                        return response;
-                    }
                     throw new Error(`伺服器狀態碼 ${response.status}`);
                 } catch (err) {
                     if (i === maxRetries - 1) throw err;
@@ -1258,7 +1245,6 @@
         async function copyImageToClipboard(imageUrl) {
             try {
                 const img = new Image();
-                img.crossOrigin = 'anonymous';
                 await new Promise((resolve, reject) => {
                     img.onload = resolve;
                     img.onerror = reject;
@@ -1284,7 +1270,7 @@
                 }
             } catch (err) {
                 console.warn('複製圖片受限:', err);
-                showToast('目前環境受限無法直接寫入圖片，請使用右側按鈕下載圖檔', 'warning');
+                showToast('目前瀏覽器不支援直接寫入圖片，請使用右側按鈕下載圖檔', 'warning');
             }
         }
 
